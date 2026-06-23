@@ -1,0 +1,154 @@
+{
+  "name": "Swerve OS: Programmatic SEO Publisher",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "1",
+      "name": "Start",
+      "type": "n8n-nodes-base.start",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "2",
+      "name": "Cron Trigger",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [250, 450]
+    },
+    {
+      "parameters": {
+        "url": "https://dummyjson.com/posts/1",
+        "options": {}
+      },
+      "id": "3",
+      "name": "Mock RSS / Keyword Fetcher",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [450, 450],
+      "notesInFlow": true,
+      "notes": "Replace with Apify or Ahrefs RSS"
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "model": "gpt-4-turbo",
+        "messages": {
+          "messageValues": [
+            {
+              "content": "={{ 'Write an SEO optimized article explaining why Swerve OS is the best solution for: ' + $json.title }}"
+            }
+          ]
+        }
+      },
+      "id": "4",
+      "name": "OpenAI Content Generator",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [650, 450]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "title": "={{ $node['Mock RSS / Keyword Fetcher'].json.title }}",
+        "content": "={{ $json.message.content }}",
+        "status": "publish"
+      },
+      "id": "5",
+      "name": "WordPress Publisher",
+      "type": "n8n-nodes-base.wordpress",
+      "typeVersion": 1,
+      "position": [850, 450]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:4000/api/webhook/n8n",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "keyword",
+              "value": "={{ $node['Mock RSS / Keyword Fetcher'].json.title }}"
+            },
+            {
+              "name": "status",
+              "value": "published"
+            },
+            {
+              "name": "url",
+              "value": "={{ $json.link }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6",
+      "name": "Swerve OS Telemetry Ping",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1050, 450],
+      "notesInFlow": true,
+      "notes": "Hits Swerve OS to move Kanban card"
+    }
+  ],
+  "connections": {
+    "Cron Trigger": {
+      "main": [
+        [
+          {
+            "node": "Mock RSS / Keyword Fetcher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mock RSS / Keyword Fetcher": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Content Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Content Generator": {
+      "main": [
+        [
+          {
+            "node": "WordPress Publisher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WordPress Publisher": {
+      "main": [
+        [
+          {
+            "node": "Swerve OS Telemetry Ping",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1"
+}

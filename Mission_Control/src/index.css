@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-background text-textMain antialiased;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    /* Adding a subtle background gradient for premium feel */
+    background-image: 
+      radial-gradient(circle at 15% 50%, rgba(139, 92, 246, 0.15), transparent 25%),
+      radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.15), transparent 25%),
+      radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.1), transparent 30%);
+    background-attachment: fixed;
+    background-color: #030305;
+  }
+}
+
+/* Custom Scrollbar for a premium look */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent; 
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1); 
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2); 
+}
+
+/* Premium Typography for standard elements */
+h1, h2, h3, h4, h5, h6 {
+  @apply font-sans tracking-tight;
+}
+
+/* Base utility for a perfect glass panel */
+@layer utilities {
+  .glass-panel {
+    @apply bg-surface backdrop-blur-glass border border-border shadow-glass rounded-xl;
+  }
+  .glass-panel-hover {
+    @apply hover:bg-surfaceHover hover:border-white/20 transition-all duration-300;
+  }
+}
